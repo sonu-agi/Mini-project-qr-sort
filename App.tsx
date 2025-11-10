@@ -78,7 +78,7 @@ const App: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [sortOption, setSortOption] = useState<SortOption>('newest');
   const [currentUserRegNo, setCurrentUserRegNo] = useState<string>('');
-  const [currentUserFacultyName, setCurrentUserFacultyName] = useState<string>('');
+  const [currentUserFacultyId, setCurrentUserFacultyId] = useState<string>('');
   const [loginInput, setLoginInput] = useState<string>('');
   const [passwordInput, setPasswordInput] = useState<string>('');
   const [viewedSession, setViewedSession] = useState(new Set<string>());
@@ -143,13 +143,15 @@ const App: React.FC = () => {
     // For demo purposes, any password is "correct" if it's not empty
     if (loginInput.trim() && passwordInput.trim()) {
       const input = loginInput.trim();
-      // Simple check to differentiate between faculty name and student reg no
-      if (isNaN(parseInt(input.charAt(0)))) {
-        setCurrentUserFacultyName(input);
+      // Placeholder for faculty user IDs
+      const facultyUserIds = ['faculty1', 'faculty2', 'admin'];
+
+      if (facultyUserIds.includes(input)) {
+        setCurrentUserFacultyId(input);
         setCurrentUserRegNo('');
       } else {
         setCurrentUserRegNo(input.toUpperCase());
-        setCurrentUserFacultyName('');
+        setCurrentUserFacultyId('');
       }
     } else {
       alert("Please enter both username and password.");
@@ -158,6 +160,7 @@ const App: React.FC = () => {
 
   const handleLogout = () => {
       setCurrentUserRegNo('');
+      setCurrentUserFacultyId('');
       setLoginInput('');
   };
 
@@ -181,13 +184,13 @@ const App: React.FC = () => {
         return (
           <>
             <FilterControls filters={filters} setFilters={setFilters} sortOption={sortOption} setSortOption={setSortOption} />
-            <ProjectList projects={sortedAndFilteredProjects} onEdit={handleOpenEditForm} onDelete={handleDeleteProject} currentUserRegNo={currentUserRegNo} currentUserFacultyName={currentUserFacultyName} onView={handleIncrementViewCount} />
+            <ProjectList projects={sortedAndFilteredProjects} onEdit={handleOpenEditForm} onDelete={handleDeleteProject} currentUserRegNo={currentUserRegNo} currentUserFacultyName={currentUserFacultyId} onView={handleIncrementViewCount} />
           </>
         );
       case Tab.RECENT:
-        return <ProjectList projects={recentProjects} onEdit={handleOpenEditForm} onDelete={handleDeleteProject} currentUserRegNo={currentUserRegNo} currentUserFacultyName={currentUserFacultyName} onView={handleIncrementViewCount} />;
+        return <ProjectList projects={recentProjects} onEdit={handleOpenEditForm} onDelete={handleDeleteProject} currentUserRegNo={currentUserRegNo} currentUserFacultyName={currentUserFacultyId} onView={handleIncrementViewCount} />;
       case Tab.MOST_VIEWED:
-        return <ProjectList projects={mostViewedProjects} onEdit={handleOpenEditForm} onDelete={handleDeleteProject} currentUserRegNo={currentUserRegNo} currentUserFacultyName={currentUserFacultyName} onView={handleIncrementViewCount} />;
+        return <ProjectList projects={mostViewedProjects} onEdit={handleOpenEditForm} onDelete={handleDeleteProject} currentUserRegNo={currentUserRegNo} currentUserFacultyName={currentUserFacultyId} onView={handleIncrementViewCount} />;
       case Tab.BEST_PROJECTS:
         return <BestProjects allProjects={projects} onView={handleIncrementViewCount} />;
       case Tab.AI_IDEA_HUB:
@@ -195,7 +198,7 @@ const App: React.FC = () => {
       default:
         return null;
     }
-  }, [activeTab, filters, sortedAndFilteredProjects, recentProjects, mostViewedProjects, projects, sortOption, currentUserRegNo, currentUserFacultyName, handleIncrementViewCount]);
+  }, [activeTab, filters, sortedAndFilteredProjects, recentProjects, mostViewedProjects, projects, sortOption, currentUserRegNo, currentUserFacultyId, handleIncrementViewCount]);
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
@@ -219,13 +222,13 @@ const App: React.FC = () => {
                     <p className="text-sm text-yellow-700">
                     <strong>Note for Demo:</strong> This application simulates user permissions. To test the edit/delete functionality, which would normally require a full login, please enter a Registration Number of a student from one of the projects below (e.g., 2106yydddnnn, where yy=year, ddd=dept code, nnn=roll no). This will grant you modification rights for that student's projects only.
                     </p>
-                    {!currentUserRegNo && !currentUserFacultyName ? (
+                    {!currentUserRegNo && !currentUserFacultyId ? (
                         <div className="mt-3 flex flex-col sm:flex-row gap-2">
                             <input 
                                 type="text"
                                 value={loginInput}
                                 onChange={(e) => setLoginInput(e.target.value)}
-                                placeholder="Reg No or Faculty Name"
+                                placeholder="Reg No or Faculty ID"
                                 className="block w-full max-w-xs pl-3 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-[#192F59] focus:border-[#192F59] sm:text-sm"
                             />
                             <input 
@@ -242,7 +245,7 @@ const App: React.FC = () => {
                         </div>
                     ) : (
                         <div className="mt-3 flex items-center gap-4">
-                            <p className="text-sm font-medium text-gray-800">Logged in as: <strong className="text-green-600">{currentUserRegNo || currentUserFacultyName}</strong></p>
+                            <p className="text-sm font-medium text-gray-800">Logged in as: <strong className="text-green-600">{currentUserRegNo || currentUserFacultyId}</strong></p>
                             <button onClick={handleLogout} className="text-sm font-medium text-[#192F59] hover:underline">
                                 Logout
                             </button>

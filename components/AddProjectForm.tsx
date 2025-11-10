@@ -242,7 +242,7 @@ const AddProjectForm: React.FC<ProjectFormProps> = ({ onSave, onClose, projectTo
                         }
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <input value={student.name} onChange={(e) => handleStudentChange(index, 'name', e.target.value)} placeholder="Student Name *" className="w-full border-gray-300 rounded-md shadow-sm bg-white text-gray-800" required />
-                            <input value={student.registrationNumber} onChange={(e) => handleStudentChange(index, 'registrationNumber', e.target.value)} placeholder="Reg. Number *" className="w-full border-gray-300 rounded-md shadow-sm bg-white text-gray-800" required />
+                            <input value={student.registrationNumber} onChange={(e) => handleStudentChange(index, 'registrationNumber', e.target.value)} placeholder="Reg. Number *" className="w-full border-gray-300 rounded-md shadow-sm bg-white text-gray-800" required maxLength={12} />
                             <input 
                                 value={student.contribution || ''} 
                                 onChange={(e) => handleStudentChange(index, 'contribution', e.target.value)} 
