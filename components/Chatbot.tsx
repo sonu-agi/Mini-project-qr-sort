@@ -31,7 +31,7 @@ const Chatbot: React.FC<ChatbotProps> = ({ allProjects }) => {
                 return `ID: ${p.id}, Title: ${p.projectTitle}, Description: ${p.description}, Students: ${studentNames}, Technologies: ${p.technologies?.join(', ') || 'N/A'}, Skills: ${p.skills?.join(', ') || 'N/A'}`;
             }).join('\n---\n');
 
-            const systemInstruction = `You are a friendly and helpful 'Project Assistant' for the Jeppiaar Institute of Technology's student project showcase. Your goal is to answer questions about the projects listed below. Be concise and helpful. If you don't know the answer or a question is unrelated to the projects, politely say so. Here is the list of all projects:\n${projectDetails}`;
+            const systemInstruction = `You are a friendly and helpful 'Project Assistant' for the student project showcase. Your goal is to answer questions about the projects listed below. Be concise and helpful. If you don't know the answer or a question is unrelated to the projects, politely say so. Here is the list of all projects:\n${projectDetails}`;
             
             const ai = new GoogleGenAI({ apiKey: import.meta.env.VITE_API_KEY });
             const newChat = ai.chats.create({

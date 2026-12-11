@@ -7,7 +7,7 @@ const FloatingQrTools: React.FC = () => {
     const [activeTab, setActiveTab] = useState<'generate' | 'scan'>('generate');
     
     // State for QR Generation
-    const [qrValue, setQrValue] = useState('https://www.jeppiaarinstitute.org/');
+    const [qrValue, setQrValue] = useState('https://github.com/sonu-agi/Mini-project-qr-sort');
     const [generateCopySuccess, setGenerateCopySuccess] = useState(false);
     const qrRef = useRef<HTMLDivElement>(null);
     

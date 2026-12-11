@@ -36,19 +36,12 @@ Thanks goes to these wonderful people ([emoji key](https://allcontributors.org/d
 <!-- ALL-CONTRIBUTORS-LIST:END -->
 
 
-## This project is sponsored by Jeppiaar Institute of Technology
-
-<div align="center">
-
-<img width="700" height="275" alt="GHBanner" src="jit_img.png" />
-</div>
-
-# AI-Powered College Project Showcase
+# AI-Powered Academic Project Showcase
 
 
 ## Overview
 
-   This is a modern, full-featured web application designed for students at the Jeppiaar Institute of Technology to showcase their academic and personal projects. It serves as a dynamic, digital portfolio where students can upload their work, and faculty, peers, and potential employers can explore the innovative projects being developed within the institution.
+   This is a modern, full-featured web application designed for engineering students to showcase their academic and personal projects. It serves as a dynamic, digital portfolio where students can upload their work, and faculty, peers, and potential employers can explore innovative student builds with QR sharing.
 
    The application goes beyond a simple gallery by integrating powerful AI features through the Google Gemini API to provide intelligent project analysis, summarization, and a conversational search experience.
 

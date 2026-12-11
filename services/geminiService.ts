@@ -123,7 +123,7 @@ export async function generateProjectIdeas(
   ).join('\n---\n');
 
   const prompt = `
-    You are an AI career counselor and project mentor at Jeppiaar Institute of Technology. A student from the ${userInput.department} department has come to you for guidance.
+    You are an AI career counselor and project mentor for university students. A student from the ${userInput.department} department has come to you for guidance.
 
     Student's Profile:
     - Skills: ${userInput.skills}
