@@ -220,7 +220,7 @@ const App: React.FC = () => {
             <div className="flex">
                 <div className="ml-3">
                     <p className="text-sm text-yellow-700">
-                    <strong>Note for Demo:</strong> This application simulates user permissions. To test the edit/delete functionality, which would normally require a full login, please enter a Registration Number of a student from one of the projects below (e.g., 2106yydddnnn, where yy=year, ddd=dept code, nnn=roll no). This will grant you modification rights for that student's projects only.
+                    <strong>Note for Demo:</strong> This application simulates user permissions. To test the edit/delete functionality, which would normally require a full login, please enter a Registration Number of a student from one of the projects below (e.g., REG2020CSE001). This will grant you modification rights for that student&apos;s projects only.
                     </p>
                     {!currentUserRegNo && !currentUserFacultyId ? (
                         <div className="mt-3 flex flex-col sm:flex-row gap-2">
