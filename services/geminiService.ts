@@ -1,11 +1,32 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { Project, IdeaGenerationResult } from '../types';
 
-if (!import.meta.env.VITE_API_KEY) {
-  throw new Error("VITE_API_KEY environment variable not set.");
+const SESSION_KEY_STORAGE = 'projectqr_gemini_api_key';
+
+export function getGeminiApiKey(): string {
+  if (import.meta.env.DEV && import.meta.env.VITE_API_KEY) {
+    return import.meta.env.VITE_API_KEY;
+  }
+  if (typeof window !== 'undefined') {
+    return window.sessionStorage.getItem(SESSION_KEY_STORAGE) || '';
+  }
+  return '';
 }
 
-const ai = new GoogleGenAI({ apiKey: import.meta.env.VITE_API_KEY });
+export function setSessionGeminiApiKey(key: string): void {
+  if (typeof window === 'undefined') return;
+  const trimmed = key.trim();
+  if (trimmed) {
+    window.sessionStorage.setItem(SESSION_KEY_STORAGE, trimmed);
+  } else {
+    window.sessionStorage.removeItem(SESSION_KEY_STORAGE);
+  }
+}
+
+export function getGeminiClient(): GoogleGenAI | null {
+  const apiKey = getGeminiApiKey();
+  return apiKey ? new GoogleGenAI({ apiKey }) : null;
+}
 
 interface BestProjectSelection {
   projectId: string;
@@ -16,11 +37,20 @@ export async function selectBestProjects(projects: Project[]): Promise<BestProje
   if (projects.length === 0) {
     return [];
   }
-  
+
   if (projects.length <= 3) {
     return projects.map(p => ({
-        projectId: p.id,
-        justification: "Selected as one of the top entries from a small pool of high-quality submissions."
+      projectId: p.id,
+      justification: "Selected as one of the top entries from a small pool of high-quality submissions."
+    }));
+  }
+
+  const ai = getGeminiClient();
+  if (!ai) {
+    const ranked = [...projects].sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0));
+    return ranked.slice(0, 3).map(p => ({
+      projectId: p.id,
+      justification: `Top community engagement (${p.viewCount} views) in ${p.category}.`
     }));
   }
 
@@ -89,6 +119,11 @@ export async function selectBestProjects(projects: Project[]): Promise<BestProje
 }
 
 export async function summarizeProject(project: Project): Promise<string> {
+  const ai = getGeminiClient();
+  if (!ai) {
+    return "AI summary is disabled on the public static demo (no key bundled). Open the Chatbot icon to add a temporary session key, or run locally.";
+  }
+
   const projectDetails = `Title: ${project.projectTitle}\nDescription: ${project.description}\nTechnologies: ${project.technologies?.join(', ') || 'N/A'}`;
 
   const prompt = `
@@ -117,6 +152,10 @@ export async function generateProjectIdeas(
   userInput: { skills: string; interests: string; department: string },
   projects: Project[]
 ): Promise<IdeaGenerationResult> {
+  const ai = getGeminiClient();
+  if (!ai) {
+    throw new Error("AI Idea generation requires a Gemini API key (disabled in the public static build for security — add a temporary session key via the Chatbot icon or run locally).");
+  }
 
   const projectSummaries = projects.map(p =>
     `ID: ${p.id}, Title: "${p.projectTitle}", Description: "${p.description}", Current Team's Skills/Tech: ${[...(p.technologies || []), ...(p.skills || [])].join(', ')}`

@@ -1,11 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Project } from '../types';
-import { GoogleGenAI, Chat } from "@google/genai";
-import { MessageSquare, X, Send, User, Bot } from 'lucide-react';
-
-if (!import.meta.env.VITE_API_KEY) {
-  throw new Error("VITE_API_KEY environment variable not set.");
-}
+import { Chat } from "@google/genai";
+import { MessageSquare, X, Send, User, Bot, KeyRound } from 'lucide-react';
+import { getGeminiClient, setSessionGeminiApiKey } from '../services/geminiService';
 
 interface ChatbotProps {
     allProjects: Project[];
@@ -20,34 +17,59 @@ const Chatbot: React.FC<ChatbotProps> = ({ allProjects }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [messages, setMessages] = useState<Message[]>([]);
     const [input, setInput] = useState('');
+    const [keyInput, setKeyInput] = useState('');
+    const [needsKey, setNeedsKey] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [chat, setChat] = useState<Chat | null>(null);
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
-    useEffect(() => {
-        if (isOpen && allProjects.length > 0) {
-            const projectDetails = allProjects.map(p => {
-                const studentNames = p.students.map(s => s.name).join(', ');
-                return `ID: ${p.id}, Title: ${p.projectTitle}, Description: ${p.description}, Students: ${studentNames}, Technologies: ${p.technologies?.join(', ') || 'N/A'}, Skills: ${p.skills?.join(', ') || 'N/A'}`;
-            }).join('\n---\n');
-
-            const systemInstruction = `You are a friendly and helpful 'Project Assistant' for the student project showcase. Your goal is to answer questions about the projects listed below. Be concise and helpful. If you don't know the answer or a question is unrelated to the projects, politely say so. Here is the list of all projects:\n${projectDetails}`;
-            
-            const ai = new GoogleGenAI({ apiKey: import.meta.env.VITE_API_KEY });
-            const newChat = ai.chats.create({
-                model: 'gemini-2.5-flash',
-                config: {
-                    systemInstruction: systemInstruction,
-                },
-            });
-            setChat(newChat);
-
+    const initChatSession = React.useCallback(() => {
+        const ai = getGeminiClient();
+        if (!ai) {
+            setChat(null);
+            setNeedsKey(true);
             setMessages([{
                 sender: 'bot',
-                text: "Hello! I'm the Project Assistant. How can I help you explore the student projects today?"
+                text: "AI Assistant is offline in the public build so API keys aren't exposed. Paste a temporary Gemini key below (session-only) to test chat here."
             }]);
+            return;
         }
-    }, [isOpen, allProjects]);
+
+        const projectDetails = allProjects.map(p => {
+            const studentNames = p.students.map(s => s.name).join(', ');
+            return `ID: ${p.id}, Title: ${p.projectTitle}, Description: ${p.description}, Students: ${studentNames}, Technologies: ${p.technologies?.join(', ') || 'N/A'}, Skills: ${p.skills?.join(', ') || 'N/A'}`;
+        }).join('\n---\n');
+
+        const systemInstruction = `You are a friendly and helpful 'Project Assistant' for the student project showcase. Your goal is to answer questions about the projects listed below. Be concise and helpful. If you don't know the answer or a question is unrelated to the projects, politely say so. Here is the list of all projects:\n${projectDetails}`;
+
+        const newChat = ai.chats.create({
+            model: 'gemini-2.5-flash',
+            config: {
+                systemInstruction: systemInstruction,
+            },
+        });
+        setNeedsKey(false);
+        setChat(newChat);
+
+        setMessages([{
+            sender: 'bot',
+            text: "Hello! I'm the Project Assistant. How can I help you explore the student projects today?"
+        }]);
+    }, [allProjects]);
+
+    useEffect(() => {
+        if (isOpen && allProjects.length > 0) {
+            initChatSession();
+        }
+    }, [isOpen, allProjects, initChatSession]);
+
+    const handleSaveSessionKey = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!keyInput.trim()) return;
+        setSessionGeminiApiKey(keyInput);
+        setKeyInput('');
+        initChatSession();
+    };
 
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -118,20 +140,40 @@ const Chatbot: React.FC<ChatbotProps> = ({ allProjects }) => {
                             <div ref={messagesEndRef} />
                         </div>
                     </main>
-                    <footer className="p-4 border-t bg-white rounded-b-xl">
+                    <footer className="p-4 border-t bg-white rounded-b-xl space-y-2">
+                        {needsKey && (
+                            <form onSubmit={handleSaveSessionKey} className="flex items-center gap-2">
+                                <div className="relative flex-1">
+                                    <KeyRound size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                                    <input
+                                        type="password"
+                                        value={keyInput}
+                                        onChange={(e) => setKeyInput(e.target.value)}
+                                        placeholder="Session Gemini API key..."
+                                        className="w-full pl-8 pr-2.5 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#192F59]"
+                                    />
+                                </div>
+                                <button
+                                    type="submit"
+                                    className="px-3 py-1.5 text-xs font-semibold bg-gray-800 text-white rounded-lg hover:bg-gray-900"
+                                >
+                                    Enable
+                                </button>
+                            </form>
+                        )}
                         <form onSubmit={handleSendMessage} className="flex items-center gap-2">
                             <input
                                 type="text"
                                 value={input}
                                 onChange={(e) => setInput(e.target.value)}
-                                placeholder="Ask about a project..."
+                                placeholder={needsKey ? "Enable session key above first..." : "Ask about a project..."}
                                 className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#192F59] focus:border-transparent"
-                                disabled={isLoading}
+                                disabled={isLoading || needsKey}
                             />
                             <button
                                 type="submit"
                                 className="p-3 bg-[#192F59] text-white rounded-lg hover:bg-[#101f3c] disabled:bg-gray-400 disabled:cursor-not-allowed"
-                                disabled={isLoading || !input.trim()}
+                                disabled={isLoading || needsKey || !input.trim()}
                                 aria-label="Send message"
                             >
                                 <Send size={20} />
